@@ -1,13 +1,14 @@
-function shortId(id) {
-  if (!id) return "—";
-  return `${id.slice(0, 6)}…${id.slice(-4)}`;
-}
-
 const statusClass = {
   ACTIVE: "badge-success",
   FROZEN: "badge-warn",
   CLOSED: "badge-muted",
 };
+
+function formatBalance(balance) {
+  if (balance?.systemCash) return "Cash source";
+  if (balance == null) return "-";
+  return `INR ${balance.toLocaleString("en-IN")}`;
+}
 
 export default function AccountCard({ account, balance }) {
   return (
@@ -29,9 +30,7 @@ export default function AccountCard({ account, balance }) {
         </div>
         <div className="balance-block">
           <span className="muted">Balance</span>
-          <strong className="balance-value">
-            {balance == null ? "—" : `₹${balance.toLocaleString("en-IN")}`}
-          </strong>
+          <strong className="balance-value">{formatBalance(balance)}</strong>
         </div>
       </div>
     </article>

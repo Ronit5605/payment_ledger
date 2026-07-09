@@ -16,7 +16,7 @@ const ledgerSchema=new mongoose.Schema({
     },
     transaction:{
         type:mongoose.Schema.Types.ObjectId,
-        ref:'transcation',
+        ref:'transaction',
         required:[true,"ledger must be associated with the transcation"],
         index:true,
         immutable:true,
@@ -30,6 +30,8 @@ const ledgerSchema=new mongoose.Schema({
         required:[true,"ledger type is required"],
         immutable:true,
     }
+},{
+    timestamps:true
 })
 
 function preventLedgerModification(){

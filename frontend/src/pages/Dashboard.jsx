@@ -6,11 +6,13 @@ import TransferForm from "../components/TransferForm.jsx";
 export default function Dashboard() {
   const [accounts, setAccounts] = useState([]);
   const [balances, setBalances] = useState({});
+  const [ledgerEntries, setLedgerEntries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
   const [accountName, setAccountName] = useState("");
   const [error, setError] = useState("");
   const [createError, setCreateError] = useState("");
+  const [ledgerError, setLedgerError] = useState("");
   const [toast, setToast] = useState(null);
 
   const showToast = (message, type = "success") => {
@@ -25,10 +27,20 @@ export default function Dashboard() {
       const list = data.accounts || [];
       setAccounts(list);
 
+      try {
+        setLedgerError("");
+        const ledgerData = await api.getLedgerEntries();
+        setLedgerEntries(ledgerData.ledgerEntries || []);
+      } catch (err) {
+        setLedgerEntries([]);
+        setLedgerError(err.data?.message || "Failed to load ledger entries");
+      }
+
       const balanceEntries = await Promise.all(
         list.map(async (account) => {
           try {
             const res = await api.getBalance(account._id);
+            if (res.systemCash) return [account._id, { systemCash: true }];
             return [account._id, parseBalance(res.balance)];
           } catch {
             return [account._id, null];
@@ -96,12 +108,12 @@ export default function Dashboard() {
         </div>
       )}
 
-      <section className="hero-stats">
+      <section className="hero-stats" id="overview">
         <div>
           <p className="eyebrow">Overview</p>
-          <h2>Your accounts</h2>
+          <h2>Good to see you</h2>
           <p className="muted">
-            Balances are computed from immutable ledger entries on the server.
+            Send money, manage wallet accounts, and review ledger activity.
           </p>
         </div>
         <div className="stat-cards">
@@ -111,17 +123,17 @@ export default function Dashboard() {
           </div>
           <div className="stat-card accent">
             <span>Total balance</span>
-            <strong>₹{totalBalance.toLocaleString("en-IN")}</strong>
+            <strong>INR {totalBalance.toLocaleString("en-IN")}</strong>
           </div>
         </div>
       </section>
 
       <div className="dashboard-grid">
-        <section className="card panel">
+        <section className="card panel" id="accounts">
           <div className="panel-header">
             <div>
-              <h3>Accounts</h3>
-              <p className="muted">Each account tracks INR balance via the ledger.</p>
+              <h3>Wallet</h3>
+              <p className="muted">Accounts linked to your ledger balance.</p>
             </div>
             <button
               type="submit"
@@ -129,11 +141,11 @@ export default function Dashboard() {
               form="create-account-form"
               disabled={creating}
             >
-              {creating ? "Creating…" : "+ New account"}
+              {creating ? "Creating..." : "+ New account"}
             </button>
           </div>
 
-          {loading && <p className="muted center">Loading accounts…</p>}
+          {loading && <p className="muted center">Loading accounts...</p>}
           <form id="create-account-form" className="create-account-form" onSubmit={handleCreateAccount}>
             <label>
               Account name
@@ -172,16 +184,73 @@ export default function Dashboard() {
           </div>
         </section>
 
-        <section className="card panel">
+        <section className="card panel transfer-panel">
           <div className="panel-header">
             <div>
-              <h3>Transfer funds</h3>
-              <p className="muted">Move money between any active accounts.</p>
+              <h3>Send money</h3>
+              <p className="muted">Transfer to any active account ID.</p>
             </div>
           </div>
           <TransferForm accounts={accounts} onSuccess={handleTransferComplete} />
         </section>
       </div>
+
+      <section className="card panel" id="ledger">
+        <div className="panel-header">
+          <div>
+            <h3>Activity</h3>
+            <p className="muted">Latest immutable debit and credit records.</p>
+          </div>
+        </div>
+
+        {ledgerError && <p className="form-error">{ledgerError}</p>}
+
+        {!loading && ledgerEntries.length === 0 && (
+          <div className="empty-state">
+            <p>No ledger entries yet.</p>
+          </div>
+        )}
+
+        {ledgerEntries.length > 0 && (
+          <div className="ledger-table-wrap">
+            <table className="ledger-table">
+              <thead>
+                <tr>
+                  <th>Type</th>
+                  <th>Account</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Transaction</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ledgerEntries.map((entry) => (
+                  <tr key={entry._id}>
+                    <td>
+                      <span className={`badge ${entry.type === "CREDIT" ? "badge-success" : "badge-warn"}`}>
+                        {entry.type}
+                      </span>
+                    </td>
+                    <td>
+                      <strong>{entry.account?.name || "Unnamed account"}</strong>
+                      <code>{entry.account?._id || entry.account}</code>
+                    </td>
+                    <td className={entry.type === "CREDIT" ? "ledger-credit" : "ledger-debit"}>
+                      {entry.type === "CREDIT" ? "+" : "-"}INR {Number(entry.amount || 0).toLocaleString("en-IN")}
+                    </td>
+                    <td>{entry.transaction?.status || "Recorded"}</td>
+                    <td>
+                      <code>{entry.transaction?._id || entry.transaction}</code>
+                    </td>
+                    <td>{entry.createdAt ? new Date(entry.createdAt).toLocaleString("en-IN") : "-"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
     </div>
   );
 }

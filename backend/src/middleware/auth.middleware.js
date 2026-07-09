@@ -36,7 +36,7 @@ async function authSystemUserMiddleware(req,res,next){
         const decoded=jwt.verify(token,process.env.JWT_SECRET)
         const user=await userModel.findById(decoded.userId).select("+systemUser")
 
-        if(!user.systemUser){
+        if(!user||!user.systemUser){
             return res.status(403).json({
                 message:"forrbidden access"
             })
@@ -45,7 +45,7 @@ async function authSystemUserMiddleware(req,res,next){
         return next()
     }
     catch(error){
-        return res.status(200).json({
+        return res.status(401).json({
             message:"token is unauthorized"
         })
     }

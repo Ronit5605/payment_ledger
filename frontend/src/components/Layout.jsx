@@ -14,12 +14,19 @@ export default function Layout() {
     <div className="app-shell">
       <header className="topbar">
         <div className="brand">
-          <span className="brand-mark">◈</span>
+          <span className="brand-mark">L</span>
           <div>
             <strong>Ledger</strong>
             <span>Payment tracker</span>
           </div>
         </div>
+
+        <nav className="topnav" aria-label="Main navigation">
+          <a href="#overview">Home</a>
+          <a href="#accounts">Wallet</a>
+          <a href="#ledger">Activity</a>
+        </nav>
+
         <div className="topbar-actions">
           <div className="user-chip">
             <span className="user-avatar">{user?.name?.[0]?.toUpperCase() || "?"}</span>
@@ -33,6 +40,7 @@ export default function Layout() {
           </button>
         </div>
       </header>
+
       <main className="main-content">
         <Outlet />
       </main>

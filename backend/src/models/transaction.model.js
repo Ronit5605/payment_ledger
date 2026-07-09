@@ -34,7 +34,7 @@ const transactionSchema= new mongoose.Schema({
     }
 
 },{
-    timestamp:true
+    timestamps:true
 })
 
 const transactionModel=mongoose.model("transaction",transactionSchema)

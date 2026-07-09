@@ -64,6 +64,8 @@ export const api = {
 
   getBalance: (accountId) => request(`/api/accounts/balance/${accountId}`),
 
+  getLedgerEntries: () => request("/api/ledger"),
+
   createTransaction: (body) =>
     request("/api/transaction", { method: "POST", body: JSON.stringify(body) }),
 };

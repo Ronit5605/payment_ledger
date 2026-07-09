@@ -55,35 +55,29 @@ export default function TransferForm({ accounts, onSuccess }) {
   };
 
   if (accounts.length < 1) {
-    return (
-      <p className="muted">
-        Create at least one account before sending a transfer.
-      </p>
-    );
+    return <p className="muted">Create an account before sending money.</p>;
   }
 
   return (
     <form className="transfer-form" onSubmit={handleSubmit}>
       <label>
-        From account
+        From
         <select
           value={fromAccount}
-          onChange={(e) => {
-            setFromAccount(e.target.value);
-          }}
+          onChange={(e) => setFromAccount(e.target.value)}
           required
         >
           <option value="">Select source</option>
-          {activeAccounts.map((a) => (
-            <option key={a._id} value={a._id}>
-              {accountLabel(a)}
+          {activeAccounts.map((account) => (
+            <option key={account._id} value={account._id}>
+              {accountLabel(account)}
             </option>
           ))}
         </select>
       </label>
 
       <label>
-        To account ID
+        Recipient account ID
         <input
           type="text"
           value={toAccount}
@@ -94,7 +88,7 @@ export default function TransferForm({ accounts, onSuccess }) {
       </label>
 
       <label>
-        Amount (INR)
+        Amount
         <input
           type="number"
           min="1"
@@ -108,15 +102,14 @@ export default function TransferForm({ accounts, onSuccess }) {
 
       {loading && (
         <p className="transfer-notice">
-          Processing transfer… this may take up to 20 seconds while the ledger
-          entries are written.
+          Processing transfer while the ledger entries are written.
         </p>
       )}
 
       {error && <p className="form-error">{error}</p>}
 
       <button type="submit" className="btn btn-primary" disabled={loading}>
-        {loading ? "Transferring…" : "Send transfer"}
+        {loading ? "Sending..." : "Send money"}
       </button>
     </form>
   );
