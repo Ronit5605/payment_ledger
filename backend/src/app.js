@@ -3,15 +3,7 @@ const cookie=require("cookie-parser")
 const cookieParser = require("cookie-parser")
 const cors = require("cors");
 
-app.use(
-  cors({
-    origin: [
-      "http://localhost:5173",
-      "https://payment-ledger-3xlt.vercel.app/"
-    ],
-    credentials: true
-  })
-);
+
 
 
 const authRouter=require("./router/auth.router.js")
@@ -20,7 +12,15 @@ const transactionRoutes=require("./router/transaction.routes.js")
 const ledgerRouter=require("./router/ledger.router.js")
 
 const app=express()
-
+app.use(
+  cors({ 
+    origin: [
+      "http://localhost:5173",
+      "https://payment-ledger-3xlt.vercel.app/"
+    ],
+    credentials: true
+  })
+);
 app.use(express.json())
 app.use(cookieParser())
 app.use("/api/auth",authRouter)
