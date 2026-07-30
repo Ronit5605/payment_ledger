@@ -7,7 +7,7 @@ app.use(
   cors({
     origin: [
       "http://localhost:5173",
-      "https://payment-ledger-five.vercel.app"
+      "https://payment-ledger-3xlt.vercel.app/"
     ],
     credentials: true
   })
