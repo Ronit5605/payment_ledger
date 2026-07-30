@@ -1,3 +1,5 @@
+const API_BASE =
+  import.meta.env.VITE_API_URL || "http://localhost:3000";
 const TOKEN_KEY = "ledger_token";
 
 export function getToken() {
@@ -23,7 +25,7 @@ async function request(path, options = {}) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const response = await fetch(path, {
+  const response = await fetch(`${API_BASE}${path}`, {
     ...options,
     headers,
   });

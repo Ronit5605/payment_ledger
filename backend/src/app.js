@@ -1,7 +1,17 @@
 const express=require("express")
 const cookie=require("cookie-parser")
 const cookieParser = require("cookie-parser")
+const cors = require("cors");
 
+app.use(
+  cors({
+    origin: [
+      "http://localhost:5173",
+      "https://payment-ledger-five.vercel.app"
+    ],
+    credentials: true
+  })
+);
 
 
 const authRouter=require("./router/auth.router.js")
