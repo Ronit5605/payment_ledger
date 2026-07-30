@@ -1,5 +1,5 @@
 const userModel=require("../models/user.model")
-const tokenBlackListModel = require("../models/blackList.model")
+const tokenBlackListModel = require("../models/blacklist.model")
 const jwt=require("jsonwebtoken")
 const emailService=require("../services/email.service")
 
